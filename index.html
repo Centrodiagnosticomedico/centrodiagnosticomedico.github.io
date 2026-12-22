@@ -2559,6 +2559,45 @@
         @keyframes iaProgBarra { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
         @media (prefers-reduced-motion: reduce) { #ia-progresso .ia-prog-spinner, #ia-progresso .ia-prog-barra-fill { animation-duration: 3s; } }
     </style>
+    <style>
+        /* ===== Ajustes para celular (22/12/2026) - so valem em telas de ate 600px; o computador nao muda ===== */
+        @media (max-width: 600px) {
+            /* topo mais baixo: menu numa linha so, que desliza para o lado */
+            header { padding-top: 10px !important; padding-bottom: 8px !important; }
+            header .logo { font-size: 1.15rem !important; margin-bottom: 6px !important; }
+            header .logo i, header .logo svg { font-size: 1.4rem !important; }
+            header nav, header .container, header .header-content { max-width: 100% !important; min-width: 0 !important; }
+            header nav { width: 100% !important; overflow: hidden; }
+            header .header-content > div { width: 100% !important; min-width: 0 !important; gap: 6px !important; flex-direction: column; align-items: stretch !important; }
+            header nav { flex: 1 1 auto !important; min-width: 0 !important; }
+            header .logo { justify-content: center; }
+            .nav-links { max-width: 100% !important; width: 100% !important; min-width: 0 !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; justify-content: flex-start !important;
+                         gap: 4px !important; padding: 2px 4px 6px !important; scrollbar-width: none; }
+            .nav-links::-webkit-scrollbar { display: none; }
+            .nav-links { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+            .nav-links li { flex: 0 0 auto; }
+            .nav-links a { white-space: nowrap; padding: 10px 12px !important; }
+            /* aviso "IA conectada": pequeno no canto, sem tampar o conteudo */
+            .api-status { bottom: 10px !important; right: 10px !important; left: auto !important; width: auto !important; max-width: 60vw;
+                          padding: 5px 10px !important; font-size: 0.75rem !important; opacity: 0.85; pointer-events: none; }
+            /* caixas de sintomas e de marcar: grandes o bastante para o dedo */
+            input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22px !important; min-width: 22px; }
+            .symptom-item { min-height: 44px; display: flex; align-items: center; gap: 8px; }
+            .symptom-item label { flex: 1; padding: 8px 0; }
+            /* botoes faceis de tocar */
+            .btn, button { min-height: 44px; }
+            /* campos com letra 16px: o iPhone nao da zoom sozinho ao tocar */
+            input, select, textarea { font-size: 16px !important; }
+            /* Configuracoes: botoes do administrador quebram de linha em vez de sair da tela */
+            .admin-buttons { flex-wrap: wrap !important; }
+            .admin-buttons > * { flex: 1 1 100% !important; }
+            /* tabelas largas deslizam para o lado dentro do quadro */
+            table { display: block; max-width: 100%; overflow-x: auto; }
+            /* abas do formulario de consulta deslizam para o lado */
+            .tabs, .tab-buttons, .consult-tabs { overflow-x: auto; flex-wrap: nowrap !important; }
+            #referencias-pubmed, #dados-tratamento-seguro { padding: 10px 12px !important; }
+        }
+    </style>
 </head>
 <body>
     <!-- WELCOME OVERLAY - TELA DE LOGIN -->
@@ -3232,6 +3271,43 @@
                             <div class="form-group">
                                 <label for="peso">Peso</label>
                                 <input type="text" id="peso" name="peso" placeholder="Ex: 70 kg">
+                            </div>
+                        </div>
+
+                        <!-- 22/12/2026: dados para a IA calcular dose e interacoes com seguranca -->
+                        <div id="dados-tratamento-seguro" style="margin:18px 0; padding:14px 16px; border:1px solid #cfdcec; border-radius:8px; background:#f6f9fd;">
+                            <h4 style="margin:0 0 4px 0; font-size:1rem;"><i class="fas fa-shield-alt"></i> Dados para um tratamento seguro</h4>
+                            <small style="display:block; color:var(--gray-color); margin-bottom:10px;">Opcional, mas ajuda a IA a acertar a dose e evitar interações. Deixe em branco o que não souber.</small>
+                            <div class="form-group">
+                                <label for="medicamentos-em-uso">Medicamentos em uso</label>
+                                <textarea id="medicamentos-em-uso" name="medicamentos-em-uso" rows="2" placeholder="Ex: Losartana 50 mg 1x ao dia; Metformina 850 mg 2x ao dia"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="funcao-renal">Função renal (creatinina / TFG)</label>
+                                    <input type="text" id="funcao-renal" name="funcao-renal" placeholder="Ex: Creatinina 1,1 mg/dL; TFG 75">
+                                </div>
+                                <div class="form-group">
+                                    <label for="funcao-hepatica">Função hepática (AST / ALT)</label>
+                                    <input type="text" id="funcao-hepatica" name="funcao-hepatica" placeholder="Ex: AST 25 U/L; ALT 30 U/L">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="albumina">Albumina sérica</label>
+                                    <input type="text" id="albumina" name="albumina" placeholder="Ex: 3,8 g/dL">
+                                </div>
+                                <div class="form-group">
+                                    <label for="gravidez-amamentacao">Gravidez / amamentação</label>
+                                    <select id="gravidez-amamentacao" name="gravidez-amamentacao">
+                                        <option value="">Não informado</option>
+                                        <option value="Não se aplica">Não se aplica</option>
+                                        <option value="Não está grávida nem amamentando">Não está grávida nem amamentando</option>
+                                        <option value="Gestante">Gestante</option>
+                                        <option value="Amamentando">Amamentando</option>
+                                        <option value="Possível gravidez (não confirmada)">Possível gravidez (não confirmada)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                         
@@ -6496,6 +6572,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                 document.getElementById('saturacao-oxigenio').value = consulta.saturacaoOxigenio || '';
                 document.getElementById('peso').value = consulta.peso || '';
                 document.getElementById('exame-fisico-descricao').value = consulta.exameFisico || '';
+                preencherCamposSeguranca(consulta);
                 
                 // Exames complementares
                 if (consulta.examesSolicitados) {
@@ -6890,12 +6967,12 @@ Se houver omissão de medicamento de primeira linha por contraindicação, justi
             const historico = paciente ? paciente.historicoMedico : 'Não informado';
             const alergias = historico && historico.toLowerCase().includes('alergia') ? historico : 'Nenhuma alergia conhecida';
             const peso = dados.peso || '70 kg (assumido para cálculo)';
-            // Estes campos ainda não existem no formulário da consulta — ficam "Não informado" até serem adicionados.
+            // Campos da caixa "Dados para um tratamento seguro" (aba Exame Físico), desde 22/12/2026.
             const medicamentosEmUso = dados.medicamentosEmUso || 'Nenhum';
             const funcaoRenal = dados.funcaoRenal || 'Não informado';
             const funcaoHepatica = dados.funcaoHepatica || 'Não informado';
             const albumina = dados.albumina || 'Não informado';
-            const gravidez = dados.gravidezAmamentacao || 'Não informado';
+            const gravidez = dados.gravidezAmamentacao || (paciente && /^m/i.test(String(paciente.sexo || '')) ? 'Não se aplica (sexo masculino)' : 'Não informado');
             return `=== SOLICITAÇÃO DE PRESCRIÇÃO ===
 
 DIAGNÓSTICO:
@@ -7154,8 +7231,20 @@ Responda EXATAMENTE no formato especificado.`
             }
         }
 
+        // Campos de seguranca do tratamento (22/12/2026). Usados ao gerar o tratamento e guardados na consulta.
+        const CAMPOS_SEGURANCA = { medicamentosEmUso: 'medicamentos-em-uso', funcaoRenal: 'funcao-renal', funcaoHepatica: 'funcao-hepatica', albumina: 'albumina', gravidezAmamentacao: 'gravidez-amamentacao' };
+        function lerCamposSeguranca() {
+            const r = {};
+            for (const k in CAMPOS_SEGURANCA) { const el = document.getElementById(CAMPOS_SEGURANCA[k]); r[k] = el ? String(el.value || '').trim() : ''; }
+            return r;
+        }
+        function preencherCamposSeguranca(consulta) {
+            for (const k in CAMPOS_SEGURANCA) { const el = document.getElementById(CAMPOS_SEGURANCA[k]); if (el) el.value = (consulta && consulta[k]) || ''; }
+        }
+
         function coletarDadosConsulta() {
             return {
+                ...lerCamposSeguranca(),
                 queixaPrincipal: document.getElementById('queixa-principal').value,
                 historiaDoenca: document.getElementById('historia-doenca').value,
                 historiaDoencaHda: document.getElementById('historia-doenca-hda').value,
@@ -7630,6 +7719,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
             document.querySelectorAll('#consult-form-container input[type="checkbox"]').forEach(checkbox => {
                 checkbox.checked = false;
             });
+            preencherCamposSeguranca(null);
             document.getElementById('uploaded-files').innerHTML = '';
             document.getElementById('image-preview-container').innerHTML = '';
             document.getElementById('ai-diagnosis-area').style.display = 'none';
@@ -8126,6 +8216,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                         saturacaoOxigenio: document.getElementById('saturacao-oxigenio').value,
                         peso: document.getElementById('peso').value,
                         exameFisico: document.getElementById('exame-fisico-descricao').value,
+                        ...lerCamposSeguranca(),
                         examesSolicitados: [],
                         diagnostico: diagnosticoFinal,
                         tratamento: tratamento,
@@ -8160,6 +8251,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                     saturacaoOxigenio: document.getElementById('saturacao-oxigenio').value,
                     peso: document.getElementById('peso').value,
                     exameFisico: document.getElementById('exame-fisico-descricao').value,
+                    ...lerCamposSeguranca(),
                     examesSolicitados: [],
                     diagnostico: diagnosticoFinal,
                     tratamento: tratamento,
