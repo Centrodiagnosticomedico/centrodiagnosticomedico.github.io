@@ -3292,16 +3292,16 @@
             <div class="news-card">
                 <div class="news-header">
                     <i class="fas fa-globe-americas"></i>
-                    <h3>Notícias Médicas OMS - Atualizadas Diariamente</h3>
+                    <h3>Notícias Médicas OPAS/OMS - Atualizadas Diariamente</h3>
                 </div>
                 <div class="news-content" id="oms-news-container">
                     <div class="news-item">
-                        <div class="news-summary"><i class="fas fa-spinner fa-spin"></i> Carregando notícias da OMS...</div>
+                        <div class="news-summary"><i class="fas fa-spinner fa-spin"></i> Carregando notícias da OPAS/OMS...</div>
                     </div>
                 </div>
                 <div style="margin-top: 15px; text-align: right;">
                     <small style="color: var(--gray-color);">
-                        <i class="fas fa-sync-alt"></i> <span id="oms-news-atualizado">Feed oficial da OMS (who.int)</span>
+                        <i class="fas fa-sync-alt"></i> <span id="oms-news-atualizado">Fonte: OPAS/OMS (paho.org)</span>
                     </small>
                 </div>
             </div>
@@ -8834,7 +8834,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
             };
             if (valida(guardadas) && guardadas.dia === hoje) {
                 desenhar(guardadas.noticias);
-                if (atualizadoEl) atualizadoEl.textContent = 'Notícias do dia ' + dataBR(hoje) + ' — feed oficial da OMS (who.int). Atualiza uma vez por dia.';
+                if (atualizadoEl) atualizadoEl.textContent = 'Notícias do dia ' + dataBR(hoje) + ' — fonte: ' + (guardadas.fonte || 'OPAS/OMS (paho.org)') + '. Atualiza uma vez por dia.';
                 return;
             }
 
@@ -8851,8 +8851,9 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                 const escolhidas = embaralhar(noticias.slice(0, 8)).slice(0, 3)
                     .map(n => ({ data: n.data, titulo: n.titulo, link: n.link, resumo: n.resumo }));
                 desenhar(escolhidas);
-                try { localStorage.setItem(CHAVE_NOT, JSON.stringify({ dia: hoje, noticias: escolhidas })); } catch (e) {}
-                if (atualizadoEl) atualizadoEl.textContent = 'Notícias do dia ' + dataBR(hoje) + ' — feed oficial da OMS (who.int). Atualiza uma vez por dia.';
+                const fonte = (typeof dados.fonte === 'string' && dados.fonte.length < 60) ? dados.fonte : 'OPAS/OMS (paho.org)';
+                try { localStorage.setItem(CHAVE_NOT, JSON.stringify({ dia: hoje, noticias: escolhidas, fonte: fonte })); } catch (e) {}
+                if (atualizadoEl) atualizadoEl.textContent = 'Notícias do dia ' + dataBR(hoje) + ' — fonte: ' + fonte + '. Atualiza uma vez por dia.';
             } catch (e) {
                 console.warn('Erro ao carregar notícias da OMS:', e);
                 if (valida(guardadas)) {
@@ -8860,7 +8861,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                     desenhar(guardadas.noticias);
                     if (atualizadoEl) atualizadoEl.textContent = 'Notícias de ' + dataBR(guardadas.dia) + ' (não foi possível atualizar hoje; tenta de novo no próximo acesso).';
                 } else {
-                    container.innerHTML = '<div class="news-item"><div class="news-summary">Não foi possível carregar as notícias da OMS agora. Tente novamente mais tarde.</div></div>';
+                    container.innerHTML = '<div class="news-item"><div class="news-summary">Não foi possível carregar as notícias da OPAS/OMS agora. Tente novamente mais tarde.</div></div>';
                 }
             }
         }
