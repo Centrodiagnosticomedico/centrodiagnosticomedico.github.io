@@ -3522,76 +3522,6 @@
                             <label for="antecedentes">Antecedentes Pessoais e Familiares</label>
                             <textarea id="antecedentes" name="antecedentes" placeholder="Histórico médico pessoal e familiar relevante..."></textarea>
                         </div>
-                        
-                        <div class="form-group">
-                            <label for="sintomas">Sintomas Associados</label>
-                            <div class="symptoms-grid">
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="febre" id="sintoma-febre">
-                                    <label for="sintoma-febre">Febre</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="tosse" id="sintoma-tosse">
-                                    <label for="sintoma-tosse">Tosse</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="falta-ar" id="sintoma-falta-ar">
-                                    <label for="sintoma-falta-ar">Falta de Ar</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="dor-toracica" id="sintoma-dor-toracica">
-                                    <label for="sintoma-dor-toracica">Dor Torácica</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="expectoracao" id="sintoma-expectoracao">
-                                    <label for="sintoma-expectoracao">Expectoração</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="fadiga" id="sintoma-fadiga">
-                                    <label for="sintoma-fadiga">Fadiga</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="calafrios" id="sintoma-calafrios">
-                                    <label for="sintoma-calafrios">Calafrios</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="sudorese" id="sintoma-sudorese">
-                                    <label for="sintoma-sudorese">Sudorese Noturna</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="cefaleia" id="sintoma-cefaleia">
-                                    <label for="sintoma-cefaleia">Cefaleia</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="mialgia" id="sintoma-mialgia">
-                                    <label for="sintoma-mialgia">Mialgia</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="nausea" id="sintoma-nausea">
-                                    <label for="sintoma-nausea">Náusea</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="anorexia" id="sintoma-anorexia">
-                                    <label for="sintoma-anorexia">Anorexia</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="hemoptise" id="sintoma-hemoptise">
-                                    <label for="sintoma-hemoptise">Hemoptise</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="sibilancia" id="sintoma-sibilancia">
-                                    <label for="sintoma-sibilancia">Sibilância</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="congestao-nasal" id="sintoma-congestao-nasal">
-                                    <label for="sintoma-congestao-nasal">Congestão Nasal</label>
-                                </div>
-                                <div class="symptom-item">
-                                    <input type="checkbox" name="sintomas" value="dor-garganta" id="sintoma-dor-garganta">
-                                    <label for="sintoma-dor-garganta">Dor de Garganta</label>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     
                     <!-- Navegação da aba Anamnese -->
@@ -3641,43 +3571,6 @@
                             </div>
                         </div>
 
-                        <!-- 22/12/2026: dados para a IA calcular dose e interacoes com seguranca -->
-                        <div id="dados-tratamento-seguro" style="margin:18px 0; padding:14px 16px; border:1px solid #cfdcec; border-radius:8px; background:#f6f9fd;">
-                            <h4 style="margin:0 0 4px 0; font-size:1rem;"><i class="fas fa-shield-alt"></i> Dados para um tratamento seguro</h4>
-                            <small style="display:block; color:var(--gray-color); margin-bottom:10px;">Opcional, mas ajuda a IA a acertar a dose e evitar interações. Deixe em branco o que não souber.</small>
-                            <div class="form-group">
-                                <label for="medicamentos-em-uso">Medicamentos em uso</label>
-                                <textarea id="medicamentos-em-uso" name="medicamentos-em-uso" rows="2" placeholder="Ex: Losartana 50 mg 1x ao dia; Metformina 850 mg 2x ao dia"></textarea>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="funcao-renal">Função renal (creatinina / TFG)</label>
-                                    <input type="text" id="funcao-renal" name="funcao-renal" placeholder="Ex: Creatinina 1,1 mg/dL; TFG 75">
-                                </div>
-                                <div class="form-group">
-                                    <label for="funcao-hepatica">Função hepática (AST / ALT)</label>
-                                    <input type="text" id="funcao-hepatica" name="funcao-hepatica" placeholder="Ex: AST 25 U/L; ALT 30 U/L">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="albumina">Albumina sérica</label>
-                                    <input type="text" id="albumina" name="albumina" placeholder="Ex: 3,8 g/dL">
-                                </div>
-                                <div class="form-group">
-                                    <label for="gravidez-amamentacao">Gravidez / amamentação</label>
-                                    <select id="gravidez-amamentacao" name="gravidez-amamentacao">
-                                        <option value="">Não informado</option>
-                                        <option value="Não se aplica">Não se aplica</option>
-                                        <option value="Não está grávida nem amamentando">Não está grávida nem amamentando</option>
-                                        <option value="Gestante">Gestante</option>
-                                        <option value="Amamentando">Amamentando</option>
-                                        <option value="Possível gravidez (não confirmada)">Possível gravidez (não confirmada)</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
                         <div class="form-group">
                             <label for="exame-fisico-descricao">Descrição do Exame Físico</label>
                             <textarea id="exame-fisico-descricao" name="exame-fisico-descricao" placeholder="Descreva os achados do exame físico..."></textarea>
@@ -3718,6 +3611,43 @@
                                 <label for="analise-imagens-ia"><i class="fas fa-microscope"></i> Análise das Imagens pela IA</label>
                                 <textarea id="analise-imagens-ia" name="analise-imagens-ia" readonly placeholder="A IA analisará as imagens enviadas e o resumo aparecerá aqui automaticamente..." style="background-color: #f0f8ff; border-left: 4px solid var(--accent-color);"></textarea>
                                 <small style="color: var(--gray-color);">A análise é gerada automaticamente quando você envia imagens e será usada para os diagnósticos finais.</small>
+                            </div>
+                        </div>
+
+                        <!-- 22/12/2026: dados para a IA calcular dose e interacoes com seguranca (23/12: movida para a aba Exames e usada tambem no diagnostico) -->
+                        <div id="dados-tratamento-seguro" style="margin:20px 0 0; padding:14px 16px; border:1px solid #cfdcec; border-radius:8px; background:#f6f9fd;">
+                            <h4 style="margin:0 0 4px 0; font-size:1rem;"><i class="fas fa-shield-alt"></i> Dados para um tratamento seguro</h4>
+                            <small style="display:block; color:var(--gray-color); margin-bottom:10px;">Opcional, mas ajuda a IA no diagnóstico e a acertar a dose e evitar interações. Deixe em branco o que não souber.</small>
+                            <div class="form-group">
+                                <label for="medicamentos-em-uso">Medicamentos em uso</label>
+                                <textarea id="medicamentos-em-uso" name="medicamentos-em-uso" rows="2" placeholder="Ex: Losartana 50 mg 1x ao dia; Metformina 850 mg 2x ao dia"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="funcao-renal">Função renal (creatinina / TFG)</label>
+                                    <input type="text" id="funcao-renal" name="funcao-renal" placeholder="Ex: Creatinina 1,1 mg/dL; TFG 75">
+                                </div>
+                                <div class="form-group">
+                                    <label for="funcao-hepatica">Função hepática (AST / ALT)</label>
+                                    <input type="text" id="funcao-hepatica" name="funcao-hepatica" placeholder="Ex: AST 25 U/L; ALT 30 U/L">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="albumina">Albumina sérica</label>
+                                    <input type="text" id="albumina" name="albumina" placeholder="Ex: 3,8 g/dL">
+                                </div>
+                                <div class="form-group">
+                                    <label for="gravidez-amamentacao">Gravidez / amamentação</label>
+                                    <select id="gravidez-amamentacao" name="gravidez-amamentacao">
+                                        <option value="">Não informado</option>
+                                        <option value="Não se aplica">Não se aplica</option>
+                                        <option value="Não está grávida nem amamentando">Não está grávida nem amamentando</option>
+                                        <option value="Gestante">Gestante</option>
+                                        <option value="Amamentando">Amamentando</option>
+                                        <option value="Possível gravidez (não confirmada)">Possível gravidez (não confirmada)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -7028,6 +6958,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                 document.getElementById('antecedentes').value = consulta.antecedentes || '';
                 
                 // Preencher checkboxes de sintomas
+                _sintomasAntigos = Array.isArray(consulta.sintomas) ? consulta.sintomas.slice() : [];
                 if (consulta.sintomas) {
                     const sintomasArray = Array.isArray(consulta.sintomas) ? consulta.sintomas : [];
                     document.querySelectorAll('input[name="sintomas"]').forEach(cb => {
@@ -7438,7 +7369,7 @@ Se houver omissão de medicamento de primeira linha por contraindicação, justi
             const historico = paciente ? paciente.historicoMedico : 'Não informado';
             const alergias = historico && historico.toLowerCase().includes('alergia') ? historico : 'Nenhuma alergia conhecida';
             const peso = dados.peso || '70 kg (assumido para cálculo)';
-            // Campos da caixa "Dados para um tratamento seguro" (aba Exame Físico), desde 22/12/2026.
+            // Campos da caixa "Dados para um tratamento seguro" (aba Exames desde 23/12/2026), desde 22/12/2026.
             const medicamentosEmUso = dados.medicamentosEmUso || 'Nenhum';
             const funcaoRenal = dados.funcaoRenal || 'Não informado';
             const funcaoHepatica = dados.funcaoHepatica || 'Não informado';
@@ -7713,6 +7644,11 @@ Responda EXATAMENTE no formato especificado.`
             for (const k in CAMPOS_SEGURANCA) { const el = document.getElementById(CAMPOS_SEGURANCA[k]); if (el) el.value = (consulta && consulta[k]) || ''; }
         }
 
+        // 23/12/2026 (Diego): as caixinhas de sintomas sairam da Anamnese. Consulta antiga que tinha sintomas marcados
+        // continua com eles ao ser editada e salva de novo.
+        let _sintomasAntigos = [];
+        function sintomasDaConsulta() { return _sintomasAntigos.slice(); }
+
         function coletarDadosConsulta() {
             return {
                 ...lerCamposSeguranca(),
@@ -7720,7 +7656,7 @@ Responda EXATAMENTE no formato especificado.`
                 historiaDoenca: document.getElementById('historia-doenca').value,
                 historiaDoencaHda: document.getElementById('historia-doenca-hda').value,
                 antecedentes: document.getElementById('antecedentes').value,
-                sintomas: Array.from(document.querySelectorAll('input[name="sintomas"]:checked')).map(cb => cb.value),
+                sintomas: sintomasDaConsulta(),
                 pressaoArterial: document.getElementById('pressao-arterial').value,
                 frequenciaCardiaca: document.getElementById('frequencia-cardiaca').value,
                 temperatura: document.getElementById('temperatura').value,
@@ -7739,7 +7675,10 @@ Responda EXATAMENTE no formato especificado.`
             const historico = paciente ? paciente.historicoMedico : 'Não informado';
             const sintomasList = dados.sintomas.length > 0
                 ? dados.sintomas.map(s => `- ${s}`).join('\n')
-                : '- Nenhum sintoma adicional informado';
+                : '- Ver queixa principal, HDA e conversa acima';
+            // 23/12/2026 (Diego): os dados da caixa "tratamento seguro" (aba Exames) tambem entram no diagnostico:
+            // remedio em uso pode causar o sintoma, gravidez e rins/figado mudam as hipoteses.
+            const gravidezDiag = dados.gravidezAmamentacao || (paciente && /^m/i.test(String(paciente.sexo || '')) ? 'Não se aplica (sexo masculino)' : 'Não informado');
             // IMPORTANTE (privacidade): nunca enviamos o nome real do paciente pra IA —
             // só um identificador genérico. Os dados de identificação continuam
             // corretos e intactos no prontuário local; só o texto ENVIADO à IA de
@@ -7777,6 +7716,14 @@ EXAME FÍSICO:
 
 RESULTADOS DE EXAMES:
 ${dados.resultadosExames || 'Nenhum resultado informado'}
+
+MEDICAMENTOS EM USO E EXAMES LABORATORIAIS:
+- Medicamentos em uso: ${dados.medicamentosEmUso || 'Não informado'}
+- Função renal (creatinina/TFG): ${dados.funcaoRenal || 'Não informado'}
+- Função hepática (AST/ALT): ${dados.funcaoHepatica || 'Não informado'}
+- Albumina sérica: ${dados.albumina || 'Não informado'}
+- Gravidez/amamentação: ${gravidezDiag}
+(Considere se algum medicamento em uso pode explicar o quadro, e se gravidez ou alteração renal/hepática muda as hipóteses.)
 
 === ANÁLISE DE IMAGENS E DOCUMENTOS ===
 ${analiseImagens}
@@ -8182,6 +8129,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
         }
 
         function resetarFormularioConsulta() {
+            _sintomasAntigos = [];
             document.querySelectorAll('#consult-form-container input, #consult-form-container textarea').forEach(element => {
                 if (element.type !== 'button' && element.type !== 'submit') {
                     element.value = '';
@@ -8679,7 +8627,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                         historiaDoenca: document.getElementById('historia-doenca').value,
                         historiaDoencaHda: document.getElementById('historia-doenca-hda').value,
                         antecedentes: document.getElementById('antecedentes').value,
-                        sintomas: Array.from(document.querySelectorAll('input[name="sintomas"]:checked')).map(cb => cb.value),
+                        sintomas: sintomasDaConsulta(),
                         pressaoArterial: document.getElementById('pressao-arterial').value,
                         frequenciaCardiaca: document.getElementById('frequencia-cardiaca').value,
                         temperatura: document.getElementById('temperatura').value,
@@ -8714,7 +8662,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                     historiaDoenca: document.getElementById('historia-doenca').value,
                     historiaDoencaHda: document.getElementById('historia-doenca-hda').value,
                     antecedentes: document.getElementById('antecedentes').value,
-                    sintomas: Array.from(document.querySelectorAll('input[name="sintomas"]:checked')).map(cb => cb.value),
+                    sintomas: sintomasDaConsulta(),
                     pressaoArterial: document.getElementById('pressao-arterial').value,
                     frequenciaCardiaca: document.getElementById('frequencia-cardiaca').value,
                     temperatura: document.getElementById('temperatura').value,
