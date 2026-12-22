@@ -6734,7 +6734,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                 ], { messages: [
                     { role: 'system', content: 'You convert a medical diagnosis written in Portuguese into a short PubMed search query in English. Use the standard medical (MeSH) name of the disease. Maximum 6 words. No boolean operators, no quotes, no explanation. Reply with the query only.' },
                     { role: 'user', content: String(diagnostico).slice(0, 300) }
-                ], temperature: 0, max_tokens: 60 }, null);
+                ], temperature: 0, max_tokens: 400 }, null);
                 if (meuId !== _buscaRefId) return;
                 const termos = String(termosBrutos).replace(/[*_#`"]/g, '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '';
                 if (termos.length < 3) throw new Error('termos vazios');
