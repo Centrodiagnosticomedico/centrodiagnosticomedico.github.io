@@ -6722,7 +6722,9 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
         }
         async function buscarReferenciasPubMed(diagnostico, paciente) {
             const box = document.getElementById('referencias-pubmed');
-            if (!box || !String(diagnostico || '').trim()) return;
+            // o diagnostico pode vir como objeto da IA ({nome, confianca, ...}) ou como texto digitado pelo medico
+            const nomeDiag = String((diagnostico && typeof diagnostico === 'object') ? (diagnostico.nome || '') : (diagnostico || '')).trim();
+            if (!box || !nomeDiag) return;
             const meuId = ++_buscaRefId;
             box.style.display = 'block';
             box.innerHTML = _cabecalhoReferencias() + '<small style="color:var(--gray-color);"><i class="fas fa-spinner fa-spin"></i> Buscando estudos que apoiam este diagnóstico…</small>';
@@ -6733,7 +6735,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                     { url: API_CONFIG.MANUS_ENDPOINT }
                 ], { messages: [
                     { role: 'system', content: 'You convert a medical diagnosis written in Portuguese into a short PubMed search query in English. Use the standard medical (MeSH) name of the disease. Maximum 6 words. No boolean operators, no quotes, no explanation. Reply with the query only.' },
-                    { role: 'user', content: String(diagnostico).slice(0, 300) }
+                    { role: 'user', content: nomeDiag.slice(0, 300) }
                 ], temperature: 0, max_tokens: 400 }, null);
                 if (meuId !== _buscaRefId) return;
                 const termos = String(termosBrutos).replace(/[*_#`"]/g, '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '';
