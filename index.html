@@ -2717,6 +2717,13 @@
         html.tema-escuro #ia-progresso, html.tema-escuro #ia-progresso * { color: var(--ne-texto); }
         html.tema-escuro #ia-progresso > div { background: var(--ne-vidro-forte) !important; border: 1px solid var(--ne-borda); }
         html.tema-escuro hr { border-color: var(--ne-borda) !important; }
+        /* 23/12/2026 (Diego): ao passar o mouse/selecionar, o fundo ficava branco e a letra clara sumia */
+        html.tema-escuro tr:hover, html.tema-escuro tbody tr:hover, html.tema-escuro .log-sessions-table tr:hover td { background: rgba(94, 234, 212, 0.07) !important; color: var(--ne-texto) !important; }
+        html.tema-escuro .news-item:hover { background: rgba(94, 234, 212, 0.08) !important; }
+        html.tema-escuro .symptom-item:hover { background: rgba(94, 234, 212, 0.10) !important; border-color: rgba(94, 234, 212, 0.45) !important; }
+        html.tema-escuro .symptom-item:has(input:checked) { background: rgba(94, 234, 212, 0.16) !important; border-color: var(--ne-verde) !important; }
+        html.tema-escuro .selected-exam-item { background: #13233a !important; color: var(--ne-texto) !important; }
+        html.tema-escuro ::selection { background: rgba(94, 234, 212, 0.35); color: #ffffff; }
         /* titulos com a letra moderna do modelo (no lugar da letra serifada do Futurista) */
         html.tema-escuro h1, html.tema-escuro h2, html.tema-escuro h3, html.tema-escuro .page-title, html.tema-escuro .logo h1, html.tema-escuro #welcomeOverlay .login-hero-title, html.tema-escuro #welcomeOverlay h2 { font-family: 'Manrope', 'Segoe UI', sans-serif !important; font-weight: 800 !important; }
         /* tela de login: lado direito escuro tambem */
@@ -2920,6 +2927,32 @@
         html.layout-novo .logo { padding-right: 92px; }
         html.layout-novo .logo h1 { white-space: normal; }
     }
+    </style>
+    <!-- Caixinha do backup (23/12/2026): so nos temas Modernos, em cima da foto -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <style>
+        .lembrete-backup { display: none; }
+        @media screen {
+            html.layout-novo .lembrete-backup {
+                display: block; position: absolute; right: 26px; bottom: 24px; z-index: 3; cursor: pointer; text-align: center;
+                border-radius: 16px; padding: 10px 18px; margin: 0; min-height: 0; font: inherit;
+                background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(31, 157, 138, 0.35); box-shadow: 0 10px 26px rgba(22, 54, 92, 0.18); transition: transform .2s ease, box-shadow .2s ease;
+            }
+            html.layout-novo .lembrete-backup:hover, html.layout-novo .lembrete-backup:focus-visible { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(22, 54, 92, 0.26); outline: none; }
+            html.tema-escuro .lembrete-backup { background: rgba(8, 17, 31, 0.84) !important; border-color: rgba(94, 234, 212, 0.4) !important; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important; }
+            html.layout-novo .lembrete-backup .bk-tit { display: block; font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-weight: 700; font-size: 1.08rem; line-height: 1.2; color: #16365c !important; white-space: nowrap; }
+            html.tema-escuro .lembrete-backup .bk-tit { color: #f1f7ff !important; }
+            html.layout-novo .lembrete-backup .bk-dias { font-size: .74rem; font-weight: 700; color: #b45309 !important; margin-top: 3px; }
+            html.tema-escuro .lembrete-backup .bk-dias { color: #fcd34d !important; }
+        }
+        @media screen and (max-width: 900px) {
+            html.layout-novo .welcome-message { padding-bottom: 330px !important; }
+            html.layout-novo .welcome-message::before { height: 320px !important; background-position: center 12% !important;
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%) !important; mask-image: linear-gradient(to bottom, transparent 0%, #000 8%) !important; }
+            html.layout-novo .lembrete-backup { right: 12px; bottom: 12px; }
+            html.layout-novo .lembrete-backup .bk-tit { font-size: 1rem; }
+        }
     </style>
 </head>
 <body>
@@ -3131,6 +3164,10 @@
             <div class="welcome-message">
                 <h2><i class="fas fa-user-md"></i> Bem-vindo, <span id="dashboardDoctorName">Dr.</span></h2>
                 <p>Sistema Inteligente de Apoio à Gestão Médica</p>
+                <button type="button" id="lembrete-backup" class="lembrete-backup" onclick="exportarBackup()" aria-label="Faça o backup de seus Pacientes">
+                    <span class="bk-tit">Faça o backup de seus Pacientes</span>
+                    <span class="bk-dias" style="display:none"></span>
+                </button>
             </div>
             
             <div class="card">
@@ -4042,7 +4079,7 @@
                     <h3 class="card-title"><i class="fas fa-database"></i> Backup dos Meus Dados</h3>
                 </div>
                 <p style="color: var(--gray-color); margin-bottom: 15px;">
-                    Os pacientes e consultas ficam salvos só neste navegador/computador. Exporte um arquivo de backup de vez em quando e guarde em local seguro — assim dá pra levar seus dados pra outro computador ou navegador, ou recuperar se limpar o cache por engano.
+                    Os pacientes e consultas ficam salvos só neste navegador/computador. Exporte um backup de vez em quando e guarde em local seguro — assim dá pra levar seus dados pra outro computador ou navegador, ou recuperar se limpar o cache por engano. O arquivo sai <b>trancado com uma senha</b> que você cria: sem ela ninguém abre (nem nós), então guarde bem a senha.
                 </p>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                     <button class="btn btn-primary" id="btn-exportar-backup">
@@ -4336,6 +4373,7 @@
 
             // Carregar dados do usuário após login
             carregarDadosDoUsuario(usuario);
+            if (typeof atualizarLembreteBackup === 'function') atualizarLembreteBackup();
 
             // Iniciar monitoramento de inatividade (auto-logout em 24h)
             iniciarMonitoramentoInatividade();
@@ -4551,12 +4589,73 @@
             if (typeof atualizarEstatisticas === 'function') atualizarEstatisticas();
         }
 
-        function exportarBackup() {
+        // ===== Backup TRANCADO (23/12/2026, pedido do Diego): o arquivo sai cifrado com senha (AES-GCM 256, chave por PBKDF2-SHA256).
+        // Sem a senha o arquivo nao abre. Backups antigos (sem senha) continuam podendo ser importados.
+        const BACKUP_ITER = 310000;
+        function _b64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); }
+        function _deB64(t) { const s = atob(t); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+        async function _chaveBackup(senha, salt, iter) {
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        }
+        async function trancarBackup(obj, senha) {
+            const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+            const chave = await _chaveBackup(senha, salt, BACKUP_ITER);
+            const cifrado = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, chave, new TextEncoder().encode(JSON.stringify(obj)));
+            return { tipo: 'backup_med_trancado', versao: 2, exportadoEm: obj.exportadoEm, kdf: 'PBKDF2-SHA256', iter: BACKUP_ITER, salt: _b64(salt), iv: _b64(iv), dados: _b64(cifrado) };
+        }
+        async function destrancarBackup(arq, senha) {
+            const chave = await _chaveBackup(senha, _deB64(arq.salt), Number(arq.iter) || BACKUP_ITER);
+            const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _deB64(arq.iv) }, chave, _deB64(arq.dados));
+            return JSON.parse(new TextDecoder().decode(claro));
+        }
+
+        // janela de senha do backup (sem prompt do navegador, que mostra a senha aberta)
+        function pedirSenhaBackup(modo) {
+            return new Promise(resolve => {
+                const criar = modo === 'criar';
+                const fundo = document.createElement('div');
+                fundo.id = 'backup-senha-janela';
+                fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
+                fundo.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(3,10,20,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+                fundo.innerHTML = '<form class="card" style="max-width:420px;width:100%;margin:0;padding:24px;text-align:left">' +
+                    '<h3 class="card-title" style="margin:0 0 8px"><i class="fas fa-lock"></i> ' + (criar ? 'Trancar o backup' : 'Abrir backup trancado') + '</h3>' +
+                    '<p style="color:var(--gray-color);margin:0 0 14px;font-size:.92rem">' + (criar
+                        ? 'Crie uma senha para o arquivo. <b>Sem ela o backup não abre</b>, nem por nós. Guarde-a bem.'
+                        : 'Digite a senha que você criou quando fez este backup.') + '</p>' +
+                    '<input type="password" class="bk-s1" autocomplete="new-password" placeholder="Senha do backup" style="width:100%;margin-bottom:10px">' +
+                    (criar ? '<input type="password" class="bk-s2" autocomplete="new-password" placeholder="Repita a senha" style="width:100%;margin-bottom:10px">' : '') +
+                    '<div class="bk-erro" style="display:none;color:var(--danger-color,#dc3545);font-size:.9rem;margin-bottom:10px"></div>' +
+                    '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn btn-prev bk-cancelar">Cancelar</button>' +
+                    '<button type="submit" class="btn btn-primary">' + (criar ? '<i class="fas fa-download"></i> Baixar backup' : '<i class="fas fa-unlock"></i> Abrir') + '</button></div></form>';
+                document.body.appendChild(fundo);
+                const f = fundo.querySelector('form'), s1 = fundo.querySelector('.bk-s1'), s2 = fundo.querySelector('.bk-s2'), erro = fundo.querySelector('.bk-erro');
+                const sair = v => { fundo.remove(); document.removeEventListener('keydown', esc); resolve(v); };
+                const esc = e => { if (e.key === 'Escape') sair(null); };
+                document.addEventListener('keydown', esc);
+                fundo.querySelector('.bk-cancelar').onclick = () => sair(null);
+                f.onsubmit = e => {
+                    e.preventDefault();
+                    const v = s1.value;
+                    const msg = !v ? 'Digite a senha.' : (criar && v.length < 8) ? 'Use pelo menos 8 caracteres.' : (criar && v !== s2.value) ? 'As duas senhas não são iguais.' : '';
+                    if (msg) { erro.textContent = msg; erro.style.display = 'block'; return; }
+                    sair(v);
+                };
+                setTimeout(() => s1.focus(), 30);
+            });
+        }
+
+        function _chaveUltimoBackup(u) { return 'med_backup_ultimo_' + u; }
+        function _chaveDesdeBackup(u) { return 'med_backup_desde_' + u; }
+
+        async function exportarBackup() {
             const sessao = JSON.parse(localStorage.getItem('med_system_sessao') || '{}');
             if (!sessao.usuario) {
                 alert('Você precisa estar logado para exportar um backup.');
                 return;
             }
+            const senha = await pedirSenhaBackup('criar');
+            if (!senha) return;
 
             const backup = {
                 tipo: 'backup_med_sistema',
@@ -4567,17 +4666,41 @@
                 pacientes: pacientes,
                 consultas: consultas
             };
+            let trancado;
+            try { trancado = await trancarBackup(backup, senha); }
+            catch (e) { alert('Não consegui trancar o backup neste navegador. Tente pelo Chrome ou Edge atualizados.'); return; }
 
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(trancado)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const dataArquivo = new Date().toISOString().slice(0, 10);
             a.href = url;
-            a.download = `backup_med_${sessao.usuario}_${dataArquivo}.json`;
+            a.download = `backup_med_${sessao.usuario}_${dataArquivo}_trancado.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            try { localStorage.setItem(_chaveUltimoBackup(sessao.usuario), String(Date.now())); } catch (e) {}
+            atualizarLembreteBackup();
+        }
+
+        // caixinha "Faça o backup de seus Pacientes" na foto da pagina inicial (temas Modernos); os dias so aparecem depois de 30 dias
+        function atualizarLembreteBackup() {
+            const caixa = document.getElementById('lembrete-backup');
+            if (!caixa) return;
+            const sessao = JSON.parse(localStorage.getItem('med_system_sessao') || '{}');
+            const dias = caixa.querySelector('.bk-dias');
+            if (!sessao.usuario) { dias.style.display = 'none'; return; }
+            let ultimo = Number(localStorage.getItem(_chaveUltimoBackup(sessao.usuario)) || 0);
+            let desde = Number(localStorage.getItem(_chaveDesdeBackup(sessao.usuario)) || 0);
+            if (!ultimo && !desde) { desde = Date.now(); try { localStorage.setItem(_chaveDesdeBackup(sessao.usuario), String(desde)); } catch (e) {} }
+            const n = Math.floor((Date.now() - (ultimo || desde)) / 86400000);
+            if (n > 30) {
+                dias.textContent = ultimo ? `Último backup: há ${n} dias` : `Nenhum backup há ${n} dias`;
+                dias.style.display = 'block';
+            } else {
+                dias.style.display = 'none';
+            }
         }
 
         function importarBackup(event) {
@@ -4602,9 +4725,31 @@
                     return;
                 }
 
+                if (dados && dados.tipo === 'backup_med_trancado') {
+                    event.target.value = '';
+                    (async () => {
+                        for (;;) {
+                            const senha = await pedirSenhaBackup('abrir');
+                            if (!senha) return;
+                            try { _aplicarBackup(await destrancarBackup(dados, senha), sessao); return; }
+                            catch (err) { alert('Senha errada ou arquivo danificado. Tente de novo.'); }
+                        }
+                    })();
+                    return;
+                }
+                _aplicarBackup(dados, sessao);
+                event.target.value = '';
+            };
+            leitor.onerror = function() {
+                alert('Erro ao ler o arquivo.');
+                event.target.value = '';
+            };
+            leitor.readAsText(arquivo);
+        }
+
+        function _aplicarBackup(dados, sessao) {
                 if (!dados || !Array.isArray(dados.pacientes) || !Array.isArray(dados.consultas)) {
                     alert('Arquivo inválido: não parece ser um backup deste sistema.');
-                    event.target.value = '';
                     return;
                 }
 
@@ -4613,7 +4758,6 @@
                     : `Importar ${dados.pacientes.length} paciente(s) e ${dados.consultas.length} consulta(s) deste backup?`;
 
                 if (!confirm(mensagem)) {
-                    event.target.value = '';
                     return;
                 }
 
@@ -4625,13 +4769,6 @@
                 atualizarInterfaceAposImportar();
 
                 alert('Backup importado com sucesso!');
-                event.target.value = '';
-            };
-            leitor.onerror = function() {
-                alert('Erro ao ler o arquivo.');
-                event.target.value = '';
-            };
-            leitor.readAsText(arquivo);
         }
 
         // ============================================
@@ -4802,6 +4939,7 @@
             
             document.getElementById('dashboardDoctorName').textContent = 'Dr. ' + sessao.usuario;
             carregarDadosDoUsuario(sessao.usuario);
+            if (typeof atualizarLembreteBackup === 'function') atualizarLembreteBackup();
             
             // Iniciar monitoramento de inatividade ao restaurar sessão
             iniciarMonitoramentoInatividade();
@@ -5777,6 +5915,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
             document.getElementById('confirmarTrocarSenhaBtn').addEventListener('click', trocarMinhaSenha);
 
             document.getElementById('btn-exportar-backup').addEventListener('click', exportarBackup);
+            atualizarLembreteBackup();
             document.getElementById('btn-importar-backup').addEventListener('click', () => {
                 document.getElementById('input-importar-backup').click();
             });
