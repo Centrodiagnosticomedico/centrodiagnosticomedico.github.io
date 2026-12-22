@@ -6082,7 +6082,10 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
 
                 let quantidade = '';
                 const semNecessario = /se\s+necess[aá]rio|se\s+preciso|conforme\s+necessidade|quando\s+necess[aá]rio|uso\s+pontual/i.test(posologia);
-                const matchDias = posologia.match(/por\s+(?:at[eé]\s+)?(\d+)\s+dias?/i);
+                // duracao: "por 7 dias", "por 5 a 7 dias", "durante 5-7 dias", "por 2 semanas" (intervalo = usa o maior, para nao faltar)
+                const mDur = posologia.match(/(?:por|durante)\s+(?:at[eé]\s+)?(\d+)(?:\s*\([^)]*\))?(?:\s*(?:a|-|–|ou|at[eé])\s*(\d+)(?:\s*\([^)]*\))?)?\s*(dias?|semanas?)/i);
+                const matchDias = mDur ? [mDur[0], String(Math.max(parseInt(mDur[1]), parseInt(mDur[2] || mDur[1])) * (/semana/i.test(mDur[3]) ? 7 : 1))] : null;
+                const faixaDias = mDur && mDur[2] ? matchDias[1] : null;
                 const matchH1  = posologia.match(/de\s+(\d+)\/(\d+)\s*h/i);
                 const matchH2  = posologia.match(/a cada\s+(\d+)\s*horas?/i);
                 const matchH3  = posologia.match(/de\s+(\d+)\s+em\s+(\d+)\s*horas?/i);          // ex.: "de 12 em 12 horas"
@@ -6105,7 +6108,18 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                     // PRN com um maximo/dia: e uma estimativa do teto de uso, nao a dose fixa - nao soma no total do tratamento
                     const aproximado = semNecessario && !temFrequencia;
                     if (soma > 0) {
-                        quantidade = 'Dispensar: ' + (aproximado ? 'até ' : '') + soma + ' unidade' + (soma > 1 ? 's' : '');
+                        // nome da unidade: comprimidos/capsulas quando da para saber (forma escrita ou remedio oral em mg sem ser liquido)
+                        const tudo = nomeDose + ' ' + posologia;
+                        const liquido = /\bml\b|gotas?|xarope|suspens|solu[cç][aã]o|elixir|pomada|creme|gel\b|spray|ampola|inje|col[ií]rio|aerossol|jato|sach[eê]/i.test(tudo);
+                        let un = ['unidade', 'unidades'];
+                        if (/c[aá]psula/i.test(tudo)) un = ['cápsula', 'cápsulas'];
+                        else if (/dr[aá]gea/i.test(tudo)) un = ['drágea', 'drágeas'];
+                        else if (/comprimido|\bcp\b|\bcomp\b/i.test(tudo)) un = ['comprimido', 'comprimidos'];
+                        else if (!liquido && /\b(mg|mcg|g)\b/i.test(nomeDose) && /via oral|\bVO\b|oral/i.test(tudo)) un = ['comprimido', 'comprimidos'];
+                        const freq = matchH1 ? 'a cada ' + matchH1[1] + ' h' : (matchH2 ? 'a cada ' + matchH2[1] + ' h' : (matchH3 ? 'a cada ' + matchH3[2] + ' h' : (matchVez ? matchVez[1] + 'x ao dia' : '')));
+                        const conta = (freq ? qtdPorTomada + ' ' + un[qtdPorTomada > 1 ? 1 : 0] + ' ' + freq + ' = ' : '') + (qtdPorTomada * tomadas) + ' por dia × ' + dias + ' dia' + (dias > 1 ? 's' : '');
+                        quantidade = 'Dispensar: ' + (aproximado ? 'até ' : '') + soma + ' ' + un[soma > 1 ? 1 : 0] + ' (' + conta + ')'
+                            + (faixaDias ? ' — calculado para ' + faixaDias + ' dias, o maior prazo indicado' : '');
                         if (!aproximado) total += soma;
                     }
                 }
@@ -6155,9 +6169,26 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                 : pacientes.find(p => p.nome === pacienteNome.trim());
             const pacienteIdade = paciente ? calcularIdade(paciente.dataNascimento) : null;
             const pacienteSexo = paciente ? (paciente.sexo || 'Não informado') : null;
-            if (!tratamentoTexto || tratamentoTexto.trim() === '') {
-                alert('Não há plano de tratamento para imprimir.');
+            // 23/12/2026 (Diego): antes de imprimir, conferir se o diagnostico foi escolhido e se o tratamento foi gerado para ele
+            const _diagEl = document.getElementById('diagnostico-final');
+            const _diag = (_diagEl.value || '').trim();
+            const _irPara = function (el) { try { mostrarTab('diagnostico'); } catch (e) {} if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus(); } };
+            if (!_diag) {
+                alert('Falta escolher o diagnóstico.\n\nNa aba "Sugestão Diagnóstica (IA)", clique em "Selecionar Diagnóstico" em uma das hipóteses (ou escreva o Diagnóstico Final).\n\nDepois clique em "Gerar Tratamento" e só então em Imprimir.');
+                _irPara(document.getElementById('ai-diagnosis-area') && document.getElementById('ai-diagnosis-area').style.display !== 'none' ? document.getElementById('ai-diagnosis-area') : _diagEl);
                 return;
+            }
+            if (!tratamentoTexto || tratamentoTexto.trim() === '') {
+                alert('Falta gerar o tratamento.\n\nNa aba "Sugestão Diagnóstica (IA)", clique em "Gerar Tratamento" no diagnóstico escolhido (' + _diag + ').\n\nDepois clique em Imprimir de novo.');
+                _irPara(document.querySelector('.diagnosis-card.selected') || document.getElementById('ai-diagnosis-area') || _diagEl);
+                return;
+            }
+            const _norm = t => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (window._tratamentoGeradoPara != null && _norm(window._tratamentoGeradoPara) !== _norm(_diag)) {
+                if (!confirm('Atenção: o tratamento foi gerado para "' + window._tratamentoGeradoPara + '", mas o diagnóstico final agora é "' + _diag + '".\n\nO certo é clicar em "Gerar Tratamento" de novo.\n\nClique em OK para imprimir assim mesmo, ou Cancelar para gerar o tratamento novo.')) {
+                    _irPara(document.querySelector('.diagnosis-card.selected') || _diagEl);
+                    return;
+                }
             }
             if (!confirmarPrioridadesAntesDeImprimir(tratamentoTexto)) return;
 
@@ -6951,6 +6982,7 @@ Retorne APENAS o texto da HDA, sem títulos, sem explicações adicionais.`;
                 // Diagnóstico
                 document.getElementById('diagnostico-final').value = consulta.diagnostico || '';
                 document.getElementById('tratamento').value = consulta.tratamento || '';
+                window._tratamentoGeradoPara = consulta.tratamento ? (consulta.diagnostico || '') : null;   // consulta antiga: tratamento ja era desse diagnostico
                 document.getElementById('prescricao').value = consulta.prescricao || '';
                 document.getElementById('observacoes-consulta').value = consulta.observacoes || '';
                 
@@ -7316,6 +7348,7 @@ Se houver omissão de medicamento de primeira linha por contraindicação, justi
                     { role: 'user', content: prompt }
                 ], 1400, prog);
                 exibirTratamento(respostaIA);
+                window._tratamentoGeradoPara = diagnostico.nome;   // o Imprimir confere se o tratamento e do diagnostico atual
                 buscarReferenciasPubMed(diagnostico, paciente);
             } catch (error) {
                 console.error('Erro ao gerar tratamento:', error);
@@ -8094,6 +8127,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
 
         function resetarFormularioConsulta() {
             _sintomasAntigos = [];
+            window._tratamentoGeradoPara = null;
             document.querySelectorAll('#consult-form-container input, #consult-form-container textarea').forEach(element => {
                 if (element.type !== 'button' && element.type !== 'submit') {
                     element.value = '';
