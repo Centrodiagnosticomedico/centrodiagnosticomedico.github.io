@@ -2598,6 +2598,147 @@
             #referencias-pubmed, #dados-tratamento-seguro { padding: 10px 12px !important; }
         }
     </style>
+    <!-- Tema "Futurista escuro" (22/12/2026), inspirado no modelo Nova Vita que o Diego mandou. So na tela: a impressao continua branca. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+    @media screen {
+        html.tema-escuro {
+            --primary-color: #2dd4bf; --secondary-color: #34d399; --accent-color: #5eead4;
+            --light-color: #0f1a2b; --dark-color: #e6f1ff; --gray-color: #93a7bf; --light-gray: #1c2a3f;
+            --box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            --ne-vidro: rgba(13, 24, 41, 0.72); --ne-vidro-forte: rgba(16, 29, 49, 0.92); --ne-borda: rgba(148, 197, 222, 0.16);
+            --ne-campo: #0a1424; --ne-texto: #e6f1ff; --ne-suave: #93a7bf; --ne-verde: #5eead4; --ne-verde2: #34d399;
+            --ne-grad: linear-gradient(90deg, #5eead4, #34d399);
+            color-scheme: dark;
+        }
+        html.tema-escuro body {
+            background-color: #060c18 !important; color: var(--ne-texto);
+            background-image:
+                radial-gradient(900px 500px at 85% -5%, rgba(45, 212, 191, 0.13), transparent 60%),
+                radial-gradient(800px 600px at 5% 30%, rgba(124, 58, 237, 0.12), transparent 60%),
+                linear-gradient(rgba(148, 197, 222, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 197, 222, 0.035) 1px, transparent 1px);
+            background-size: auto, auto, 48px 48px, 48px 48px; background-attachment: fixed;
+        }
+        html.tema-escuro body, html.tema-escuro body * { font-family: 'Manrope', 'Segoe UI', sans-serif; }
+        html.tema-escuro .fas, html.tema-escuro .far, html.tema-escuro .fab, html.tema-escuro .fa { font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', 'Font Awesome 6 Brands' !important; }
+        html.tema-escuro .fab { font-family: 'Font Awesome 6 Brands', 'Font Awesome 5 Brands' !important; }
+        html.tema-escuro h1, html.tema-escuro h2, html.tema-escuro h3, html.tema-escuro h4, html.tema-escuro h5, html.tema-escuro .page-title, html.tema-escuro .card-title { color: #f1f7ff !important; letter-spacing: -0.01em; }
+        html.tema-escuro p, html.tema-escuro li, html.tema-escuro td, html.tema-escuro label, html.tema-escuro small, html.tema-escuro span { color: inherit; }
+        html.tema-escuro a { color: var(--ne-verde); }
+
+        /* topo flutuante de vidro */
+        html.tema-escuro header {
+            background: rgba(9, 18, 32, 0.78) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ne-borda); border-top: none; border-radius: 0 0 20px 20px; margin: 0 auto; max-width: 1400px; width: calc(100% - 24px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); position: sticky; top: 0; z-index: 1000;
+        }
+        html.tema-escuro header::before, html.tema-escuro header::after { display: none !important; }
+        html.tema-escuro .logo h1 { color: #f1f7ff !important; background: none !important; -webkit-text-fill-color: #f1f7ff !important; }
+        html.tema-escuro .logo-badge { background: var(--ne-grad) !important; box-shadow: 0 0 18px rgba(45, 212, 191, 0.45); }
+        html.tema-escuro .nav-links a { color: #b9c8da !important; border-radius: 10px; }
+        html.tema-escuro .nav-links a:hover, html.tema-escuro .nav-links a.active { color: var(--ne-verde) !important; background: rgba(94, 234, 212, 0.10) !important; }
+
+        /* cartoes de vidro */
+        html.tema-escuro .card, html.tema-escuro .welcome-card, html.tema-escuro .stat-card-modern, html.tema-escuro .news-card, html.tema-escuro .news-item, html.tema-escuro .diagnosis-card, html.tema-escuro .detail-section,
+        html.tema-escuro .info-item-modern, html.tema-escuro .log-summary-card, html.tema-escuro .admin-section, html.tema-escuro .timeline-item-modern, html.tema-escuro .table-container,
+        html.tema-escuro .patient-profile-header, html.tema-escuro .consultation-header, html.tema-escuro .suggested-exams-section, html.tema-escuro .ai-diagnosis-container, html.tema-escuro .treatment-section {
+            background: var(--ne-vidro) !important; color: var(--ne-texto);
+            border: 1px solid var(--ne-borda) !important; border-radius: 18px !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        html.tema-escuro .card::before { background: var(--ne-grad) !important; }
+        html.tema-escuro .card:hover, html.tema-escuro .diagnosis-card:hover, html.tema-escuro .stat-card-modern:hover { border-color: rgba(94, 234, 212, 0.45) !important; box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.2), 0 14px 36px rgba(0, 0, 0, 0.4) !important; }
+        html.tema-escuro .diagnosis-card.selected { border-color: var(--ne-verde) !important; box-shadow: 0 0 0 1px var(--ne-verde) !important; }
+        html.tema-escuro .card-header { border-bottom-color: var(--ne-borda) !important; }
+        html.tema-escuro .page-title::after { background: var(--ne-grad) !important; }
+        html.tema-escuro .page-title i, html.tema-escuro .card-title i { color: var(--ne-verde) !important; }
+        html.tema-escuro .welcome-message { background: linear-gradient(135deg, rgba(16, 40, 56, 0.95), rgba(30, 22, 60, 0.92)) !important; border: 1px solid var(--ne-borda); border-radius: 22px !important; }
+        html.tema-escuro .stat-number { background: var(--ne-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        html.tema-escuro .stat-label, html.tema-escuro .info-label, html.tema-escuro .news-date, html.tema-escuro .timeline-date, html.tema-escuro .consultation-meta, html.tema-escuro .log-section-subtitle { color: var(--ne-suave) !important; }
+        html.tema-escuro .info-value, html.tema-escuro .news-title, html.tema-escuro .timeline-title, html.tema-escuro .user-details { color: var(--ne-texto) !important; }
+        html.tema-escuro .stat-icon-modern { background: rgba(94, 234, 212, 0.12) !important; color: var(--ne-verde) !important; }
+        /* rotulos pequenos em letra de maquina, como no modelo */
+        html.tema-escuro .info-label, html.tema-escuro .stat-label, html.tema-escuro .diagnosis-confidence-badge, html.tema-escuro .exam-badge, html.tema-escuro .role-badge { font-family: 'JetBrains Mono', monospace !important; letter-spacing: 0.04em; }
+
+        /* campos */
+        html.tema-escuro input, html.tema-escuro select, html.tema-escuro textarea, html.tema-escuro .search-input, html.tema-escuro .filter-select, html.tema-escuro .sort-select {
+            background: var(--ne-campo) !important; color: var(--ne-texto) !important; border: 1px solid #1f3350 !important; border-radius: 12px !important;
+        }
+        html.tema-escuro input::placeholder, html.tema-escuro textarea::placeholder { color: #5f7590 !important; }
+        html.tema-escuro input:focus, html.tema-escuro select:focus, html.tema-escuro textarea:focus { border-color: var(--ne-verde) !important; box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.18) !important; outline: none; }
+        html.tema-escuro option { background: #0d1829; color: var(--ne-texto); }
+        html.tema-escuro label, html.tema-escuro .form-group label { color: #c9d6e6 !important; }
+        html.tema-escuro input[type="checkbox"], html.tema-escuro input[type="radio"] { accent-color: var(--ne-verde2); }
+
+        /* botoes: principal em degrade verde-agua, os outros de vidro */
+        html.tema-escuro .btn, html.tema-escuro .admin-btn, html.tema-escuro .action-btn, html.tema-escuro .generate-treatment-btn, html.tema-escuro .apply-diagnosis-btn { border-radius: 12px !important; font-weight: 700; }
+        html.tema-escuro .btn-primary, html.tema-escuro .btn-accent, html.tema-escuro .btn-next, html.tema-escuro .generate-treatment-btn, html.tema-escuro .apply-diagnosis-btn, html.tema-escuro .admin-btn-primary, html.tema-escuro .btn-print {
+            background: var(--ne-grad) !important; color: #03221c !important; border: none !important; box-shadow: 0 8px 22px rgba(45, 212, 191, 0.25);
+        }
+        html.tema-escuro .btn-primary *, html.tema-escuro .btn-accent *, html.tema-escuro .btn-next *, html.tema-escuro .generate-treatment-btn *, html.tema-escuro .apply-diagnosis-btn *, html.tema-escuro .admin-btn-primary *, html.tema-escuro .btn-print * { color: #03221c !important; }
+        html.tema-escuro .btn-prev, html.tema-escuro .admin-btn-info, html.tema-escuro .btn-add-exam, html.tema-escuro .log-clear-btn { background: rgba(148, 197, 222, 0.08) !important; color: var(--ne-texto) !important; border: 1px solid var(--ne-borda) !important; }
+        html.tema-escuro .btn-danger, html.tema-escuro .delete-user-btn, html.tema-escuro .remove-exam-btn, html.tema-escuro .remove-file-btn { background: rgba(239, 68, 68, 0.16) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.35) !important; }
+        html.tema-escuro .btn-warning, html.tema-escuro .admin-btn-warning { background: rgba(245, 158, 11, 0.16) !important; color: #fcd34d !important; border: 1px solid rgba(245, 158, 11, 0.35) !important; }
+        html.tema-escuro .btn:hover, html.tema-escuro .admin-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+        /* abas da consulta */
+        html.tema-escuro .tabs { border-bottom-color: var(--ne-borda) !important; background: transparent !important; }
+        html.tema-escuro .tab { color: var(--ne-suave) !important; background: transparent !important; }
+        html.tema-escuro .tab.active { color: var(--ne-verde) !important; border-bottom-color: var(--ne-verde) !important; background: rgba(94, 234, 212, 0.08) !important; }
+
+        /* tabelas */
+        html.tema-escuro table { color: var(--ne-texto); }
+        html.tema-escuro th { background: #0f1d31 !important; color: #c9d6e6 !important; border-color: var(--ne-borda) !important; }
+        html.tema-escuro td { border-color: var(--ne-borda) !important; }
+        html.tema-escuro tr:hover td { background: rgba(94, 234, 212, 0.05) !important; }
+
+        /* caixas com fundo branco escrito direto no HTML */
+        html.tema-escuro #treatment-content, html.tema-escuro #prioridade-painel, html.tema-escuro #referencias-pubmed, html.tema-escuro #dados-tratamento-seguro, html.tema-escuro .treatment-content,
+        html.tema-escuro .prescription-box, html.tema-escuro .prescription-detail, html.tema-escuro .selected-exams-area, html.tema-escuro .selected-exam-item, html.tema-escuro .image-preview-item, html.tema-escuro .file-upload,
+        html.tema-escuro .symptom-item, html.tema-escuro .diagnostic-alert, html.tema-escuro .detail-content, html.tema-escuro .user-info-content,
+        html.tema-escuro [style*="background:#fff"], html.tema-escuro [style*="background: #fff"], html.tema-escuro [style*="background-color:#fff"], html.tema-escuro [style*="background-color: #fff"],
+        html.tema-escuro [style*="background: white"], html.tema-escuro [style*="background:white"], html.tema-escuro [style*="background-color: white"],
+        html.tema-escuro [style*="background:#fafafa"], html.tema-escuro [style*="background: #fafafa"], html.tema-escuro [style*="background:#f6f9fd"], html.tema-escuro [style*="background: #f8f9fa"],
+        html.tema-escuro [style*="background:#f8f9fa"], html.tema-escuro [style*="background: #f5f7fb"], html.tema-escuro [style*="background:#f0f4f8"], html.tema-escuro [style*="background: #f0f4f8"] {
+            background: var(--ne-vidro-forte) !important; color: var(--ne-texto) !important; border-color: var(--ne-borda) !important;
+        }
+        html.tema-escuro [style*="color:#333"], html.tema-escuro [style*="color: #333"], html.tema-escuro [style*="color:#555"], html.tema-escuro [style*="color: #555"], html.tema-escuro [style*="color:#222"], html.tema-escuro [style*="color: #222"],
+        html.tema-escuro [style*="color: #2c3e50"], html.tema-escuro [style*="color:#2c3e50"], html.tema-escuro [style*="color: black"], html.tema-escuro [style*="color:#000"] { color: var(--ne-texto) !important; }
+        html.tema-escuro #treatment-signature { color: #c9d6e6 !important; border-top-color: var(--ne-borda) !important; }
+        html.tema-escuro .confidence-bar-container, html.tema-escuro .confidence-bar { background: #13233a !important; }
+        html.tema-escuro .confidence-fill { background: var(--ne-grad) !important; }
+
+        /* janelas, avisos, rodape */
+        html.tema-escuro .welcome-overlay { background: rgba(3, 8, 16, 0.78) !important; }
+        html.tema-escuro .api-status { background: rgba(13, 24, 41, 0.9) !important; color: var(--ne-verde) !important; border: 1px solid rgba(94, 234, 212, 0.35); }
+        html.tema-escuro .developer-footer, html.tema-escuro footer { background: transparent !important; color: var(--ne-suave) !important; border-top: 1px solid var(--ne-borda); }
+        html.tema-escuro #ia-progresso, html.tema-escuro #ia-progresso * { color: var(--ne-texto); }
+        html.tema-escuro #ia-progresso > div { background: var(--ne-vidro-forte) !important; border: 1px solid var(--ne-borda); }
+        html.tema-escuro hr { border-color: var(--ne-borda) !important; }
+        /* titulos com a letra moderna do modelo (no lugar da letra serifada do Futurista) */
+        html.tema-escuro h1, html.tema-escuro h2, html.tema-escuro h3, html.tema-escuro .page-title, html.tema-escuro .logo h1, html.tema-escuro #welcomeOverlay .login-hero-title, html.tema-escuro #welcomeOverlay h2 { font-family: 'Manrope', 'Segoe UI', sans-serif !important; font-weight: 800 !important; }
+        /* tela de login: lado direito escuro tambem */
+        html.tema-escuro #welcomeOverlay .login-panel { background: #08111f !important; border-left: 1px solid var(--ne-borda); }
+        html.tema-escuro #welcomeOverlay .login-panel-inner h2 { color: #f1f7ff !important; }
+        html.tema-escuro #welcomeOverlay .login-panel-lead, html.tema-escuro #welcomeOverlay .login-panel-trust { color: var(--ne-suave) !important; }
+        html.tema-escuro #welcomeOverlay .login-panel-icon { background: var(--ne-grad) !important; }
+        html.tema-escuro #welcomeOverlay .login-panel-icon i { color: #03221c !important; }
+        html.tema-escuro #welcomeOverlay .btn-login { background: var(--ne-grad) !important; color: #03221c !important; }
+        html.tema-escuro #welcomeOverlay .btn-login * { color: #03221c !important; }
+        html.tema-escuro .doctor-input-wrapper { background: var(--ne-campo) !important; border: 1px solid #1f3350 !important; }
+        html.tema-escuro .doctor-input-wrapper:focus-within { border-color: var(--ne-verde) !important; }
+        html.tema-escuro .doctor-input-wrapper i { color: var(--ne-suave) !important; }
+        html.tema-escuro .doctor-input-wrapper input { border: none !important; background: transparent !important; box-shadow: none !important; }
+        html.tema-escuro .developer-signature, html.tema-escuro .developer-signature * { color: var(--ne-suave) !important; }
+        html.tema-escuro #config-admin-section { background: var(--ne-vidro) !important; border: 1px solid var(--ne-borda); border-radius: 18px; }
+        html.tema-escuro .action-btn { background: rgba(94, 234, 212, 0.12) !important; color: var(--ne-verde) !important; border: 1px solid rgba(94, 234, 212, 0.35) !important; }
+        html.tema-escuro .action-btn * { color: inherit !important; }
+        html.tema-escuro .action-btn.delete, html.tema-escuro .action-btn.danger { background: rgba(239, 68, 68, 0.16) !important; color: #fca5a5 !important; border-color: rgba(239, 68, 68, 0.35) !important; }
+        html.tema-escuro ::-webkit-scrollbar { width: 10px; height: 10px; } html.tema-escuro ::-webkit-scrollbar-thumb { background: #1f3350; border-radius: 10px; } html.tema-escuro ::-webkit-scrollbar-track { background: transparent; }
+    }
+    </style>
 </head>
 <body>
     <!-- WELCOME OVERLAY - TELA DE LOGIN -->
@@ -2690,13 +2831,17 @@
 
         window.TEMA_VISUAL_TEMPLATES = { classico: TEMPLATE_CLASSICO, futurista: TEMPLATE_FUTURISTA };
 
+        // Temas: classico, futurista e escuro (22/12/2026, estilo "Nova Vita"). O escuro usa a estrutura do futurista + cores escuras.
+        window.normalizarTemaVisual = function (t) { return (t === 'futurista' || t === 'escuro') ? t : 'classico'; };
+        window.aplicarClassesTema = function (t) {
+            document.documentElement.classList.toggle('tema-futurista', t === 'futurista' || t === 'escuro');
+            document.documentElement.classList.toggle('tema-escuro', t === 'escuro');
+        };
         var tema = 'classico';
-        try {
-            tema = localStorage.getItem('med_tema_visual') === 'futurista' ? 'futurista' : 'classico';
-        } catch (e) {}
+        try { tema = window.normalizarTemaVisual(localStorage.getItem('med_tema_visual')); } catch (e) {}
 
-        document.documentElement.classList.toggle('tema-futurista', tema === 'futurista');
-        document.getElementById('welcomeOverlay').innerHTML = tema === 'futurista' ? TEMPLATE_FUTURISTA : TEMPLATE_CLASSICO;
+        window.aplicarClassesTema(tema);
+        document.getElementById('welcomeOverlay').innerHTML = tema === 'classico' ? TEMPLATE_CLASSICO : TEMPLATE_FUTURISTA;
 
         /**
          * Troca o visual (chamado pelo select em Configurações > Aparência).
@@ -2704,16 +2849,16 @@
          * e entrar de novo, mas já fica salvo pra próxima vez).
          */
         window.aplicarTemaVisual = function (novoTema) {
-            novoTema = novoTema === 'futurista' ? 'futurista' : 'classico';
+            novoTema = window.normalizarTemaVisual(novoTema);
             try { localStorage.setItem('med_tema_visual', novoTema); } catch (e) {}
-            document.documentElement.classList.toggle('tema-futurista', novoTema === 'futurista');
+            window.aplicarClassesTema(novoTema);
             // Reescreve o HTML do login já (mesmo se ele estiver escondido agora,
             // por trás do sistema logado) - assim, quando o usuário sair, a tela
             // de login já aparece com o visual novo, sem precisar recarregar a
             // página. Sem isso, trocar o tema enquanto logado só valeria a
             // partir do próximo carregamento da página.
-            document.getElementById('welcomeOverlay').innerHTML = window.TEMA_VISUAL_TEMPLATES[novoTema];
-            if (novoTema === 'futurista' && window.__reiniciarFundoDNA) {
+            document.getElementById('welcomeOverlay').innerHTML = window.TEMA_VISUAL_TEMPLATES[novoTema === 'classico' ? 'classico' : 'futurista'];
+            if (novoTema !== 'classico' && window.__reiniciarFundoDNA) {
                 window.__reiniciarFundoDNA();
             }
         };
@@ -3604,10 +3749,11 @@
                     <label for="config-tema-select">Estilo visual do sistema</label>
                     <select id="config-tema-select" onchange="aplicarTemaVisual(this.value)" style="max-width: 300px; margin-top: 5px;">
                         <option value="classico">Clássico</option>
-                        <option value="futurista">Futurista (novo)</option>
+                        <option value="futurista">Futurista</option>
+                        <option value="escuro">Futurista escuro (novo)</option>
                     </select>
                     <p style="color: var(--gray-color); margin-top: 8px; font-size: 0.9rem;">
-                        "Futurista" muda as cores, o cabeçalho e a tela de login pra um visual mais moderno.
+                        "Futurista" muda as cores, o cabeçalho e a tela de login pra um visual mais moderno. "Futurista escuro" é a versão de fundo escuro, com detalhes em verde-água. A receita impressa continua branca em todos.
                         A troca aparece na tela de login a partir da próxima vez que você sair do sistema.
                     </p>
                 </div>
@@ -7773,7 +7919,7 @@ Justificativa: [texto com evidências integrando clínica e imagem]
                 document.getElementById('config-doctor-name').value = currentDoctorName || '';
                 document.getElementById('config-inatividade-select').value = String(obterInatividadeMaxMs());
                 var temaSalvo = 'classico';
-                try { temaSalvo = localStorage.getItem('med_tema_visual') === 'futurista' ? 'futurista' : 'classico'; } catch (e) {}
+                try { temaSalvo = window.normalizarTemaVisual(localStorage.getItem('med_tema_visual')); } catch (e) {}
                 document.getElementById('config-tema-select').value = temaSalvo;
             }
         }
