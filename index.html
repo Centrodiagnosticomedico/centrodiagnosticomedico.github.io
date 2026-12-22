@@ -8,9 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
-    <!-- Firebase Authentication (login real, protegido por token) -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <!-- Three.js: fundo 3D (hélice de DNA) da tela de login. Carregamento não-bloqueante
          e todo o código que o usa está protegido por checagem de "typeof THREE" - se o
          CDN falhar (offline, bloqueador etc.), a tela de login continua 100% funcional,
@@ -4182,60 +4179,9 @@
     </footer>
 
     <script>
-        // ============================================
-        // FIREBASE — BANCO DE DADOS + AUTENTICAÇÃO REAL
-        // Os usuários ficam salvos na nuvem (Realtime Database) e agora o
-        // acesso a esse banco exige login de verdade (Firebase Authentication),
-        // pra impedir que qualquer pessoa na internet leia/escreva os dados
-        // direto pela URL do banco (sem passar pela tela de login do site).
-        // ============================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyDBaHYKXIZ5XKNzkNpmcBNOln1e8ZGTomI",
-            authDomain: "centrodiagnosticomedico-ccac4.firebaseapp.com",
-            databaseURL: "https://centrodiagnosticomedico-ccac4-default-rtdb.firebaseio.com",
-            projectId: "centrodiagnosticomedico-ccac4",
-            storageBucket: "centrodiagnosticomedico-ccac4.firebasestorage.app",
-            messagingSenderId: "58842070469",
-            appId: "1:58842070469:web:a96890be4eb1e9a244dfac"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const firebaseAuth = firebase.auth();
-
-        // Autenticação anônima: não identifica QUEM é a pessoa (quem faz esse
-        // controle continua sendo o nosso próprio login de usuário/senha) — serve
-        // só pra provar, pras Regras do Firebase, que quem está chamando é
-        // realmente o site rodando num navegador, e não um robô/scanner batendo
-        // direto na URL do banco de dados. Não exige senha de ninguém.
-        let authAnonimoPromise = null;
-        function garantirAuthAnonimo() {
-            if (firebaseAuth.currentUser) return Promise.resolve(firebaseAuth.currentUser);
-            if (!authAnonimoPromise) {
-                authAnonimoPromise = firebaseAuth.signInAnonymously()
-                    .then(cred => cred.user)
-                    .catch(e => {
-                        console.error('Falha na autenticação anônima do Firebase:', e);
-                        authAnonimoPromise = null;
-                        throw e;
-                    });
-            }
-            return authAnonimoPromise;
-        }
-
-        // Retorna o token de autenticação atual (o SDK do Firebase renova
-        // sozinho por trás dos panos quando necessário).
-        async function obterAuthToken() {
-            await garantirAuthAnonimo();
-            if (!firebaseAuth.currentUser) return null;
-            return firebaseAuth.currentUser.getIdToken();
-        }
-
-        // Anexa "?auth=TOKEN" numa URL do Realtime Database, se houver token disponível.
-        async function comAuthNaUrl(url) {
-            const token = await obterAuthToken();
-            if (!token) return url;
-            const separador = url.includes('?') ? '&' : '?';
-            return `${url}${separador}auth=${token}`;
-        }
+        // 23/12/2026: o navegador nao fala mais com o Firebase. Logins, usuarios, registro de acessos e
+        // logout forcado passam todos pelo Worker, que confere a sessao (antes havia login anonimo do Firebase
+        // aqui, e qualquer visitante conseguia ler o registro de acessos).
 
         // ============================================
         // AUTENTICAÇÃO — tudo via Worker (o navegador nunca mais fala
@@ -5005,55 +4951,35 @@
             }
         }
 
-        /**
-         * Registra no Firebase que houve um auto-logout por inatividade.
-         */
-        async function registrarAutoLogout(usuario) {
-            const key = localStorage.getItem('med_log_current_key');
-            const logoutAt = new Date().toISOString();
-
-            // Atualizar log de sessão existente com motivo de auto-logout
-            if (key) {
-                try {
-                    const getResp = await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '/' + key + '.json'));
-                    if (getResp.ok) {
-                        const entry = await getResp.json();
-                        let duracaoSegundos = null;
-                        if (entry && entry.loginAt) {
-                            duracaoSegundos = Math.floor((new Date(logoutAt) - new Date(entry.loginAt)) / 1000);
-                        }
-                        await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '/' + key + '.json'), {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                logoutAt,
-                                duracaoSegundos,
-                                motivoLogout: 'auto_logout_inatividade'
-                            })
-                        });
-                    }
-                } catch(e) { console.warn('Firebase auto-logout patch falhou:', e); }
-                localStorage.removeItem('med_log_current_key');
-            }
-
-            // Também registrar um evento separado de auto-logout para facilitar auditoria
-            try {
-                await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '.json'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        usuario,
-                        tipo: 'AUTO_LOGOUT_INATIVIDADE',
-                        logoutAt,
-                        motivo: `Sessão encerrada automaticamente após ${formatarDuracaoInatividade(obterInatividadeMaxMs())} sem atividade`,
-                        loginAt: null,
-                        duracaoSegundos: null
-                    })
-                });
-            } catch(e) { console.warn('Firebase auto-logout registro falhou:', e); }
+        // 23/12/2026: registro de acessos e logout forcado passam pelo Worker (que confere a sessao).
+        // O navegador nao fala mais direto com o Firebase. Os cabecalhos sao capturados na hora da chamada,
+        // porque no logout a sessao e apagada logo em seguida.
+        async function chamarAcesso(acao, dados, cabecalhos) {
+            const r = await fetch(PROXY_BASE_URL + '/acesso', {
+                method: 'POST',
+                headers: Object.assign({ 'Content-Type': 'application/json' }, cabecalhos || appAuthHeaders()),
+                body: JSON.stringify(Object.assign({ acao }, dados || {}))
+            });
+            if (!r.ok) throw new Error('acesso ' + r.status);
+            return r.json();
         }
 
         /**
+         * Registra que houve um auto-logout por inatividade.
+         */
+        async function registrarAutoLogout(usuario) {
+            const cab = appAuthHeaders();
+            const key = localStorage.getItem('med_log_current_key');
+            localStorage.removeItem('med_log_current_key');
+            try {
+                await chamarAcesso('sair', {
+                    key, auto: true,
+                    motivo: `Sessão encerrada automaticamente após ${formatarDuracaoInatividade(obterInatividadeMaxMs())} sem atividade`
+                }, cab);
+            } catch(e) { console.warn('Registro de auto-logout falhou:', e); }
+        }
+
+                /**
          * Inicia o monitoramento de inatividade:
          * - Ouve eventos de interação do usuário para atualizar o timestamp
          * - Verifica periodicamente se o tempo configurado de inatividade foi atingido
@@ -5088,20 +5014,11 @@
         // ============================================
 
         // URL do nó de logs no mesmo projeto Firebase já configurado
-        const FIREBASE_BASE_URL = 'https://centrodiagnosticomedico-ccac4-default-rtdb.firebaseio.com';
-        const FIREBASE_LOG_URL  = FIREBASE_BASE_URL + '/med_system_access_log';
-        // URL para forçar logout via Firebase
-        const FIREBASE_FORCE_LOGOUT_URL = FIREBASE_BASE_URL + '/med_system_force_logout';
-
         // Admin força logout de um usuário específico
         async function forcerLogoutUsuario(usuario) {
             if (!confirm('Deseja forçar o logout de "' + usuario + '"?\n\nEle será deslogado em até 1 minuto.')) return;
             try {
-                await fetch(await comAuthNaUrl(FIREBASE_FORCE_LOGOUT_URL + '/' + usuario + '.json'), {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ forcar: true, solicitadoEm: new Date().toISOString() })
-                });
+                await chamarAcesso('forcar', { usuario });
                 alert('✅ Comando de logout enviado para "' + usuario + '".');
             } catch(e) {
                 alert('Erro ao enviar comando: ' + e.message);
@@ -5114,12 +5031,8 @@
             const sessao = JSON.parse(localStorage.getItem('med_system_sessao') || '{}');
             if (!sessao.usuario) return;
             try {
-                const resp = await fetch(await comAuthNaUrl(FIREBASE_FORCE_LOGOUT_URL + '/' + sessao.usuario + '.json'));
-                if (!resp.ok) return;
-                const data = await resp.json();
-                if (!data || !data.forcar) return;
-                // Limpar flag e deslogar
-                await fetch(await comAuthNaUrl(FIREBASE_FORCE_LOGOUT_URL + '/' + sessao.usuario + '.json'), { method: 'DELETE' });
+                const d = await chamarAcesso('conferir-forcado');
+                if (!d || !d.forcar) return;
                 fazerLogout();
                 setTimeout(() => alert('🔒 Sua sessão foi encerrada pelo administrador.\n\nFaça login novamente.'), 300);
             } catch(e) { /* silencioso */ }
@@ -5134,65 +5047,29 @@
         }
 
         /**
-         * Registra login na nuvem via Firebase POST.
-         * O Firebase devolve uma key única que guardamos no localStorage
-         * apenas para identificar esta sessão no momento do logout.
+         * Registra a entrada. O Worker devolve uma chave que guardamos só para marcar a saída depois.
          */
         async function registrarLogin(usuario) {
-            const entry = {
-                usuario:          usuario,
-                loginAt:          new Date().toISOString(),
-                logoutAt:         null,
-                duracaoSegundos:  null
-            };
             try {
-                const resp = await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '.json'), {
-                    method:  'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body:    JSON.stringify(entry)
-                });
-                if (resp.ok) {
-                    const data = await resp.json();      // { "name": "-KEY..." }
-                    // Guardar a key localmente só para conseguir fazer PATCH no logout
-                    localStorage.setItem('med_log_current_key', data.name);
-                }
+                const d = await chamarAcesso('entrar');
+                if (d && d.key) localStorage.setItem('med_log_current_key', d.key);
             } catch(e) {
-                console.warn('Firebase log indisponível (login):', e);
+                console.warn('Registro de acesso indisponível (login):', e);
             }
         }
 
         /**
-         * Registra logout atualizando o nó específico via Firebase PATCH.
+         * Registra a saída (o Worker calcula a duração).
          */
         async function registrarLogout() {
             const key = localStorage.getItem('med_log_current_key');
             if (!key) return;
-            const logoutAt = new Date().toISOString();
-
-            // Buscar loginAt para calcular duração
-            let duracaoSegundos = null;
+            const cab = appAuthHeaders();
+            localStorage.removeItem('med_log_current_key');
             try {
-                const getResp = await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '/' + key + '.json'));
-                if (getResp.ok) {
-                    const entry = await getResp.json();
-                    if (entry && entry.loginAt) {
-                        duracaoSegundos = Math.floor(
-                            (new Date(logoutAt) - new Date(entry.loginAt)) / 1000
-                        );
-                    }
-                }
-            } catch(e) { /* silencioso */ }
-
-            try {
-                await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '/' + key + '.json'), {
-                    method:  'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body:    JSON.stringify({ logoutAt, duracaoSegundos })
-                });
+                await chamarAcesso('sair', { key }, cab);
             } catch(e) {
-                console.warn('Firebase log indisponível (logout):', e);
-            } finally {
-                localStorage.removeItem('med_log_current_key');
+                console.warn('Registro de acesso indisponível (logout):', e);
             }
         }
 
@@ -5233,14 +5110,11 @@
 
             let logObj = {};
             try {
-                const resp = await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '.json'));
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data && typeof data === 'object') logObj = data;
-                }
+                const data = await chamarAcesso('listar');
+                if (data && data.registros && typeof data.registros === 'object') logObj = data.registros;
             } catch(e) {
                 summaryContainer.innerHTML = `<div style="color:var(--danger-color); padding:15px;">
-                    <i class="fas fa-exclamation-circle"></i> Erro ao conectar ao Firebase. Verifique a conexão.</div>`;
+                    <i class="fas fa-exclamation-circle"></i> Não consegui carregar os registros. Verifique a conexão ou entre de novo.</div>`;
                 tbody.innerHTML = '';
                 return;
             }
@@ -5341,7 +5215,7 @@
         async function limparLogsAcesso() {
             if (!confirm('Tem certeza que deseja apagar todos os registros de acesso? Esta ação não pode ser desfeita.')) return;
             try {
-                await fetch(await comAuthNaUrl(FIREBASE_LOG_URL + '.json'), { method: 'DELETE' });
+                await chamarAcesso('limpar');
             } catch(e) {
                 console.warn('Erro ao limpar logs no Firebase:', e);
             }
