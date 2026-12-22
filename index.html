@@ -2951,6 +2951,35 @@
             html.layout-novo .lembrete-backup .bk-tit { font-size: 1rem; }
         }
     </style>
+    <!-- 23/12/2026 (Diego): nenhuma letra dificil de ler. (1) caixinha "gerando sugestao" aprovada; (2) corretor automatico de contraste (so na tela). -->
+    <style>
+    @media screen {
+        /* caixinha "gerando sugestao" - cores fortes e legiveis em todos os temas (23/12/2026) */
+        #ia-progresso { background: #ffffff !important; border: 1px solid #c9d6ea !important; }
+        #ia-progresso #ia-prog-msg { color: #2b3a4d !important; }
+        #ia-progresso .ia-prog-rodape, #ia-progresso #ia-prog-dica { color: #4a5a6e !important; }
+        html.tema-claro #ia-progresso { border-color: #cfe5df !important; box-shadow: 0 18px 44px rgba(22, 54, 92, 0.22) !important; }
+        html.tema-claro #ia-progresso #ia-prog-titulo { color: #16365c !important; }
+        html.tema-claro #ia-progresso #ia-prog-tempo { color: #157a6b !important; }
+        html.tema-claro #ia-progresso .ia-prog-spinner { border-color: #d7efe9 !important; border-top-color: #1f9d8a !important; }
+        html.tema-claro #ia-progresso .ia-prog-barra { background: #e3f4f0 !important; }
+        html.tema-claro #ia-progresso .ia-prog-barra-fill { background: linear-gradient(90deg, #1f9d8a, #27b39c) !important; }
+        html.tema-escuro #ia-progresso { background: #0f1d31 !important; border: 1px solid rgba(94, 234, 212, 0.45) !important; box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.15), 0 18px 48px rgba(0, 0, 0, 0.6) !important; }
+        html.tema-escuro #ia-progresso > div { background: transparent !important; border: none !important; }
+        html.tema-escuro #ia-progresso #ia-prog-titulo { color: #ffffff !important; }
+        html.tema-escuro #ia-progresso #ia-prog-msg { color: #d6e4f5 !important; }
+        html.tema-escuro #ia-progresso #ia-prog-tempo { color: #5eead4 !important; }
+        html.tema-escuro #ia-progresso .ia-prog-rodape, html.tema-escuro #ia-progresso #ia-prog-dica { color: #b6c7db !important; }
+        html.tema-escuro #ia-progresso .ia-prog-spinner { border-color: #1f3350 !important; border-top-color: #5eead4 !important; }
+        html.tema-escuro #ia-progresso .ia-prog-barra { background: #1c2f4a !important; }
+        html.tema-escuro #ia-progresso .ia-prog-barra-fill { background: linear-gradient(90deg, #5eead4, #34d399) !important; }
+        html.tema-escuro #ia-progresso #ia-prog-cancelar { background: transparent !important; color: #fca5a5 !important; border-color: rgba(252, 165, 165, 0.6) !important; }
+        /* classes postas pelo corretor de contraste (window.corrigirContraste) */
+        html body .cc-fundo.cc-fundo.cc-fundo { background-color: #13233a !important; background-image: none !important; border-color: rgba(148, 197, 222, 0.22) !important; }
+        html body .cc-letra-clara.cc-letra-clara.cc-letra-clara { color: #eef4fb !important; -webkit-text-fill-color: #eef4fb !important; }
+        html body .cc-letra-escura.cc-letra-escura.cc-letra-escura { color: #16243a !important; -webkit-text-fill-color: #16243a !important; }
+    }
+    </style>
 </head>
 <body>
     <!-- WELCOME OVERLAY - TELA DE LOGIN -->
@@ -3078,6 +3107,67 @@
             }
         };
     })();
+    
+        // ===== Corretor automatico de contraste (23/12/2026, pedido do Diego: "nao pode ter letras dificeis de ler") =====
+        // Muitos quadros sao montados na hora (resposta da IA, perfil, historico...) com cores escritas no codigo.
+        // Depois de cada mudanca na tela, mede o contraste de cada texto visivel e corrige com classes (so valem na tela;
+        // a impressao nao muda). No tema escuro, quadros com fundo claro viram escuros.
+        (function () {
+            const lum = c => { const m = String(c).match(/[\d.]+/g); if (!m || m.length < 3) return null; if (m.length > 3 && +m[3] < 0.5) return null;
+                const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(+m[0]) + 0.7152 * f(+m[1]) + 0.0722 * f(+m[2]); };
+            const corDoFundo = cs => { const l = lum(cs.backgroundColor); if (l != null) return l;
+                const g = (cs.backgroundImage || '').match(/rgba?\([^)]+\)/); if (g && !/rgba?\(148, 197, 222/.test(g[0])) { const lg = lum(g[0]); if (lg != null) return lg; } return null; };
+            function fundoEfetivo(e) {
+                while (e && e !== document.documentElement) { const l = corDoFundo(getComputedStyle(e)); if (l != null) return l; e = e.parentElement; }
+                return document.documentElement.classList.contains('tema-escuro') ? 0.006 : 0.92;
+            }
+            const PULAR = new Set(['SCRIPT', 'STYLE', 'SVG', 'PATH', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'IMG', 'CANVAS', 'BR', 'HEAD', 'TITLE', 'META', 'LINK', 'NOSCRIPT']);
+            let rodando = false, obsCorpo = null, obsRaiz = null;
+            const OPC_CORPO = { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] };
+            window.corrigirContraste = function () {
+                if (rodando) return; rodando = true;
+                if (obsCorpo) obsCorpo.disconnect();   // as classes que o corretor poe nao podem disparar outra correcao
+                // sem animacao de cor durante a medicao (senao le a cor no meio da troca e erra)
+                const semAnim = document.createElement('style');
+                semAnim.textContent = '*, *::before, *::after { transition: none !important; }';
+                document.head.appendChild(semAnim);
+                try {
+                    document.querySelectorAll('.cc-fundo, .cc-letra-clara, .cc-letra-escura').forEach(e => e.classList.remove('cc-fundo', 'cc-letra-clara', 'cc-letra-escura'));
+                    const escuro = document.documentElement.classList.contains('tema-escuro');
+                    const todos = document.body.querySelectorAll('*');
+                    if (escuro) {
+                        // quadros com fundo claro escrito no codigo: viram escuros
+                        // quadros com fundo claro (escrito no codigo ou no estilo antigo): viram escuros. Botoes e etiquetas ficam como estao.
+                        todos.forEach(e => { if (PULAR.has(e.tagName) || /^(BUTTON|A|LABEL|I|SPAN|STRONG|B|EM|SMALL)$/.test(e.tagName) || e.closest('#welcomeOverlay')) return;
+                            if (e.offsetParent === null || e.offsetWidth < 80) return;
+                            const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none') return;   // degrade e imagem sao de proposito (barras, destaques)
+                            const l = corDoFundo(cs); if (l != null && l > 0.6) e.classList.add('cc-fundo'); });
+                    }
+                    todos.forEach(e => {
+                        if (PULAR.has(e.tagName) || e.offsetParent === null) return;
+                        let tem = false; for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { tem = true; break; }
+                        if (!tem) return;
+                        const cs = getComputedStyle(e);
+                        if (cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.visibility === 'hidden' || +cs.opacity < 0.2) return;
+                        const lt = lum(cs.color); if (lt == null) return;
+                        const lf = fundoEfetivo(e);
+                        const cr = (Math.max(lt, lf) + 0.05) / (Math.min(lt, lf) + 0.05);
+                        if (cr < 3) e.classList.add(lf > 0.35 ? 'cc-letra-escura' : 'cc-letra-clara');
+                    });
+                } catch (err) { console.warn('corrigirContraste:', err); }
+                finally { semAnim.remove(); if (obsCorpo) { obsCorpo.takeRecords(); obsCorpo.observe(document.body, OPC_CORPO); } rodando = false; }
+            };
+            let espera = null;
+            const agendar = () => { clearTimeout(espera); espera = setTimeout(window.corrigirContraste, 120); };
+            const iniciar = () => {
+                obsCorpo = new MutationObserver(agendar);
+                obsCorpo.observe(document.body, OPC_CORPO);
+                obsRaiz = new MutationObserver(agendar);
+                obsRaiz.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+                agendar();
+            };
+            if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+        })();
     </script>
 
     <!-- MODAL: TROCAR SENHA -->
